@@ -1,0 +1,35 @@
+# ===========================================
+# AROGYA AI — Requirements
+# ===========================================
+# Only packages actually used in the project.
+
+# --- LangChain / LangGraph / LLM ---
+langchain
+langchain-core
+langchain-community
+langchain-text-splitters
+langchain-groq
+langchain-google-genai
+langchain-chroma
+langgraph
+
+# --- Vector Store & Embeddings ---
+chromadb
+
+# --- PDF Processing ---
+pypdf
+
+# --- Web Framework ---
+fastapi
+uvicorn[standard]
+
+# --- Environment ---
+python-dotenv
+
+# --- Streamlit UI ---
+streamlit
+
+# --- Data / Utilities ---
+pandas
+requests
+pydantic
