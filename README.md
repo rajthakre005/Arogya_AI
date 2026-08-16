@@ -105,7 +105,7 @@ ArogyaAI/
 
 | Component | Technology |
 |---|---|
-| LLM | Groq (openai/gpt-oss-20b) via LangChain |
+| LLM | Groq (openai/gpt-oss-120b) via LangChain |
 | Embeddings | Google Generative AI (gemini-embedding-001) |
 | Vector Store | Chroma |
 | Workflow | LangGraph (StateGraph) |
@@ -385,7 +385,7 @@ This is the **exact same pipeline** as the friend's `RAGService`.
 **A:** RAG (Retrieval Augmented Generation) is a technique where the LLM retrieves relevant information from a knowledge base before generating a response. In Arogya AI, healthcare PDFs are processed into embeddings using Google Generative AI, stored in a Chroma vector database, and retrieved at query time to provide accurate, source-backed health information.
 
 ### Q4: What LLM does Arogya AI use?
-**A:** It uses Groq's hosted `openai/gpt-oss-20b` model via LangChain's `ChatGroq` integration for fast inference.
+**A:** It uses Groq's hosted `openai/gpt-oss-120b` model via LangChain's `ChatGroq` integration for fast inference.
 
 ### Q5: How does tool calling work?
 **A:** Tools are Python functions decorated with `@tool` from LangChain. The LLM is given access to these tools via `bind_tools()`. When the LLM decides to call a tool, it generates a structured `tool_calls` response. The `tool_node()` function intercepts these calls, executes the corresponding tool function, and returns the results as `ToolMessage` objects.

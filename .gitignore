@@ -1,1 +1,11 @@
 .env
+__pycache__/
+*.pyc
+venv/
+job_env/
+data/arogya.db
+data/healthcare_vector_db/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/

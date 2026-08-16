@@ -28,6 +28,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
+import json
 
 app = FastAPI(
     title="Arogya AI API",
@@ -97,6 +98,31 @@ def process_workflow(request: HealthQuery):
     agent = ExecuteWorkflow()
     result = agent.run_workflow(user_query=request.query)
     return {"response": result["messages"][-1].content}
+
+
+from starlette.responses import StreamingResponse
+import asyncio
+
+@app.post("/execute-workflow-stream")
+async def process_workflow_stream(request: HealthQuery):
+    """Execute the workflow with Server-Sent Events for live updates."""
+    async def event_generator():
+        yield f"data: {json.dumps({'type': 'status', 'message': 'Starting health assessment...'})}\n\n"
+        await asyncio.sleep(0.1)
+        yield f"data: {json.dumps({'type': 'status', 'message': 'Health Assessment Agent analyzing query...'})}\n\n"
+        
+        try:
+            agent = ExecuteWorkflow()
+            result = agent.run_workflow(user_query=request.query)
+            response_text = result["messages"][-1].content
+            yield f"data: {json.dumps({'type': 'status', 'message': 'Health Monitoring Agent completing report...'})}\n\n"
+            yield f"data: {json.dumps({'type': 'result', 'response': response_text})}\n\n"
+        except Exception as e:
+            yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
+        
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
 
 
 # ── Medication Management Endpoints ──

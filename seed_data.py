@@ -11,10 +11,10 @@ This uses ONLY synthetic data — NOT real patient data.
 import os
 import sys
 
-# Ensure App module is importable
+# Ensure project root is importable
 sys.path.insert(0, os.path.dirname(__file__))
 
-from App.database import (
+from database.crud import (
     add_health_metrics,
     add_medication,
     add_health_goal,

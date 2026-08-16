@@ -24,7 +24,6 @@ import sys
 # This lets imports work regardless of how you run the code:
 #   - python App/workflow.py        (direct file execution)
 #   - uvicorn App.main:app          (module-style from project root)
-#   - streamlit run streamlit_app.py
 
 _APP_DIR = os.path.dirname(os.path.abspath(__file__))
 _PROJECT_DIR = os.path.dirname(_APP_DIR)

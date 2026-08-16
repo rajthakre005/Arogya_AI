@@ -50,7 +50,7 @@ class HealthAssessmentAgent:
             raise ValueError("Missing GROQ_API_KEY environment variable")
 
         llm = ChatGroq(
-            model="openai/gpt-oss-20b",
+            model="llama-3.3-70b-versatile",
             temperature=0.1,
             max_tokens=1024,
             api_key=self.groq_key

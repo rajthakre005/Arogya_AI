@@ -46,7 +46,7 @@ class HealthMonitoringAgent:
 
     def __init__(self):
         llm = ChatGroq(
-            model="openai/gpt-oss-20b",
+            model="llama-3.3-70b-versatile",
             temperature=0.1,
             max_tokens=1024,
             api_key=os.getenv("GROQ_API_KEY")
@@ -152,7 +152,8 @@ Provide a well-structured response with:
                 tool_outputs.append(
                     ToolMessage(
                         content=f"{tool_name}_output: {str(tool_result)}",
-                        tool_call_id=tool_id
+                        tool_call_id=tool_id,
+                        name=tool_name
                     )
                 )
             print("\n\n [HEALTH MONITORING TOOL NODE OUTPUT]\n", tool_outputs)

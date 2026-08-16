@@ -26,9 +26,6 @@ uvicorn[standard]
 # --- Environment ---
 python-dotenv
 
-# --- Streamlit UI ---
-streamlit
-
 # --- Data / Utilities ---
 pandas
 requests
