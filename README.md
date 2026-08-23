@@ -2,7 +2,7 @@
 
 > **"Your health, intelligently monitored."**
 
-Arogya AI is a multi-agent, RAG-powered healthcare monitoring assistant built with **LangGraph**, **FastAPI**, and **Streamlit**. It provides personalized health assessments, medication tracking, fitness monitoring, and medical information retrieval — all powered by agentic AI workflows.
+Arogya AI is a multi-agent, RAG-powered healthcare monitoring assistant built with **LangGraph**, **FastAPI**, and **React** (Vite + Tailwind CSS). It provides personalized health assessments, medication tracking, fitness monitoring, and medical information retrieval — all powered by agentic AI workflows.
 
 ---
 
@@ -75,28 +75,49 @@ Arogya AI is a multi-agent, RAG-powered healthcare monitoring assistant built wi
 ```
 ArogyaAI/
 │
-├── App/
-│   ├── __init__.py                  # Package init
-│   ├── health_assessment_agent.py   # Health Assessment Agent (replaces CareerAssessmentAgent)
-│   ├── health_monitoring_agent.py   # Health Monitoring Agent (replaces JobSearchAgent)
-│   ├── healthcare_tools.py          # 6 healthcare tools with @tool decorator
-│   ├── rag_service.py               # RAG Service (Chroma + GoogleGenerativeAIEmbeddings)
-│   ├── database.py                  # SQLite database for health tracking
-│   ├── workflow.py                  # LangGraph StateGraph workflow
-│   └── main.py                      # FastAPI backend
+├── backend/                         # FastAPI Backend
+│   ├── main.py                      # FastAPI routes & CORS / SSE endpoints
+│   ├── workflow.py                  # LangGraph StateGraph orchestration
+│   ├── config.py                    # Centralized settings & configuration
+│   ├── agents/                      # LangGraph agent definitions
+│   │   ├── __init__.py
+│   │   ├── health_assessment_agent.py
+│   │   └── health_monitoring_agent.py
+│   └── services/                    # Tools and RAG Services
+│       ├── __init__.py
+│       ├── healthcare_tools.py      # Healthcare tool definitions
+│       └── rag_service.py           # RAG search database ingestion
 │
-├── data/
-│   ├── healthcare_knowledge/        # Place healthcare PDFs here for RAG
-│   │   └── README.md
-│   ├── healthcare_vector_db/        # Chroma vector store (auto-generated)
+├── database/                        # Database management layer
+│   ├── __init__.py
+│   ├── connection.py                # Database connection & schema setup
+│   └── crud.py                      # Database operations (medications, metrics, goals)
+│
+├── frontend/                        # React + Vite Frontend
+│   ├── src/
+│   │   ├── components/              # UI components
+│   │   │   ├── Dashboard.jsx        # Analytics Dashboard
+│   │   │   ├── HealthGoals.jsx      # Goals tracker
+│   │   │   ├── HealthMetrics.jsx    # Health metrics logging
+│   │   │   ├── HealthQuery.jsx      # AI Health Assistant (chat/report interface)
+│   │   │   └── MedicationTracker.jsx# Medication reminder schedule
+│   │   │   └── layout/              # Common layouts
+│   │   ├── App.jsx                  # React application entry point
+│   │   ├── main.jsx                 # Entry point for rendering
+│   │   └── index.css                # CSS styles & Tailwind configuration
+│   ├── package.json                 # Frontend dependencies
+│   └── vite.config.js               # Vite configurations
+│
+├── data/                            # Persistent databases
+│   ├── healthcare_knowledge/        # Source healthcare PDFs for RAG
+│   ├── healthcare_vector_db/        # Chroma Vector DB (auto-generated)
 │   └── arogya.db                    # SQLite database (auto-generated)
 │
-├── streamlit_app.py                 # Streamlit UI
-├── create_knowledge_base.py         # Generate sample healthcare knowledge
-├── seed_data.py                     # Seed sample health data
-├── requirements.txt                 # Python dependencies
-├── .env.example                     # Environment variable template
-└── README.md                        # This file
+├── create_knowledge_base.py         # Setup sample healthcare documents
+├── seed_data.py                     # Seed database with sample records
+├── requirements.txt                 # Backend Python dependencies
+├── .env.example                     # Environment template file
+└── README.md                        # Project documentation
 ```
 
 ---
@@ -105,12 +126,12 @@ ArogyaAI/
 
 | Component | Technology |
 |---|---|
-| LLM | Groq (openai/gpt-oss-120b) via LangChain |
+| LLM | Groq (llama-3.3-70b-versatile) via LangChain |
 | Embeddings | Google Generative AI (gemini-embedding-001) |
 | Vector Store | Chroma |
 | Workflow | LangGraph (StateGraph) |
 | Backend | FastAPI + Uvicorn |
-| Frontend | Streamlit |
+| Frontend | React (Vite + Tailwind CSS 4 + Framer Motion) |
 | Database | SQLite (health tracking) + Chroma (RAG) |
 | PDF Processing | PyPDF |
 
@@ -149,7 +170,7 @@ copy .env.example .env
 
 ## Configuration
 
-Create a `.env` file with:
+Create a `.env` file in the root directory with:
 
 ```env
 GROQ_API_KEY=your_groq_api_key_here
@@ -182,7 +203,7 @@ python create_knowledge_base.py
 ### Step 3: Create the Chroma database
 
 ```bash
-python -c "from App.rag_service import RAGService; r = RAGService(); r.process_and_create_embeddings()"
+python -c "from backend.services.rag_service import RAGService; r = RAGService(); r.process_and_create_embeddings()"
 ```
 
 This will process all PDFs in `data/healthcare_knowledge/` and store embeddings in Chroma.
@@ -197,23 +218,26 @@ python seed_data.py
 
 ## Running the Application
 
-### Start the FastAPI Backend
+### 1. Start the FastAPI Backend
 
 ```bash
-uvicorn App.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-API will be available at: `http://localhost:8000`
+- API will be available at: `http://localhost:8000`
+- API docs: `http://localhost:8000/docs`
 
-API docs: `http://localhost:8000/docs`
+### 2. Start the React Frontend
 
-### Start the Streamlit UI
+Open a new terminal, navigate to the frontend directory, install dependencies, and run the dev server:
 
 ```bash
-streamlit run streamlit_app.py
+cd frontend
+npm install
+npm run dev
 ```
 
-UI will be available at: `http://localhost:8501`
+- UI will be available at: `http://localhost:5173`
 
 ---
 
@@ -224,12 +248,16 @@ UI will be available at: `http://localhost:8501`
 | GET | `/` | API status check |
 | GET | `/health` | Health check |
 | POST | `/execute-workflow` | Run full Arogya AI workflow |
+| POST | `/execute-workflow-stream` | Run workflow with Server-Sent Events (SSE) for streaming updates |
 | POST | `/add-medication` | Add medication to tracker |
 | GET | `/medications` | List active medications |
+| DELETE | `/medications/{med_id}` | Delete medication record |
 | POST | `/record-metrics` | Record daily health metrics |
 | GET | `/metrics-summary` | Get recent metrics summary |
+| DELETE | `/metrics/{metric_id}` | Delete health metric record |
 | POST | `/add-health-goal` | Add a health goal |
 | GET | `/health-goals` | List active health goals |
+| DELETE | `/health-goals/{goal_id}` | Delete health goal record |
 | DELETE | `/delete-health-data` | Delete all user health data |
 
 ---
@@ -286,23 +314,19 @@ END
 - `route_assessment()` — routes to tools or monitoring based on `tool_calls`
 - `route_health_monitoring()` — routes to tools or END based on `tool_calls`
 
-This is the **exact same pattern** as the friend's `route_assessment` / `route_job_search`.
-
 ---
 
 ## Agent Descriptions
 
-### Health Assessment Agent (`health_assessment_agent.py`)
-- **Replaces:** `CareerAssessmentAgent`
+### Health Assessment Agent (`backend/agents/health_assessment_agent.py`)
 - **Role:** Receives user health query, uses RAG + health data tools to gather information, generates AROGYA AI HEALTH REPORT
 - **Tools:** `health_information_tool`, `medication_information_tool`, `health_metrics_tool`, `health_risk_tool`
-- **Architecture:** Identical `__init__()`, `agent_node()`, `tool_node()` structure
+- **Architecture:** `__init__()`, `agent_node()`, `tool_node()` structure
 
-### Health Monitoring Agent (`health_monitoring_agent.py`)
-- **Replaces:** `JobSearchAgent`
+### Health Monitoring Agent (`backend/agents/health_monitoring_agent.py`)
 - **Role:** Takes the health report and provides actionable monitoring guidance with medication tracking, fitness insights
 - **Tools:** `medication_tracker_tool`, `fitness_summary_tool`, `health_information_tool`, `medication_information_tool`
-- **Architecture:** Identical `__init__()`, `agent_node()`, `tool_node()` structure
+- **Architecture:** `__init__()`, `agent_node()`, `tool_node()` structure
 
 ---
 
@@ -327,8 +351,6 @@ This is the **exact same pattern** as the friend's `route_assessment` / `route_j
 4. **Storage:** `Chroma` vector store in `data/healthcare_vector_db/`
 5. **Retrieval:** `.as_retriever(search_kwargs={"k": 5})` returns top-5 relevant chunks
 
-This is the **exact same pipeline** as the friend's `RAGService`.
-
 ---
 
 ## Healthcare PDF Compliance
@@ -348,7 +370,6 @@ This is the **exact same pipeline** as the friend's `RAGService`.
 | FastAPI backend | ✅ Full REST API |
 | Multiple healthcare tools | ✅ 6 tools implemented |
 | Automated health reports | ✅ AROGYA AI HEALTH REPORT |
-| Track B architecture | ✅ Multi-agent + LangGraph + FastAPI |
 
 ---
 
@@ -385,7 +406,7 @@ This is the **exact same pipeline** as the friend's `RAGService`.
 **A:** RAG (Retrieval Augmented Generation) is a technique where the LLM retrieves relevant information from a knowledge base before generating a response. In Arogya AI, healthcare PDFs are processed into embeddings using Google Generative AI, stored in a Chroma vector database, and retrieved at query time to provide accurate, source-backed health information.
 
 ### Q4: What LLM does Arogya AI use?
-**A:** It uses Groq's hosted `openai/gpt-oss-120b` model via LangChain's `ChatGroq` integration for fast inference.
+**A:** It uses Groq's hosted `llama-3.3-70b-versatile` model via LangChain's `ChatGroq` integration for fast inference.
 
 ### Q5: How does tool calling work?
 **A:** Tools are Python functions decorated with `@tool` from LangChain. The LLM is given access to these tools via `bind_tools()`. When the LLM decides to call a tool, it generates a structured `tool_calls` response. The `tool_node()` function intercepts these calls, executes the corresponding tool function, and returns the results as `ToolMessage` objects.
@@ -400,7 +421,7 @@ This is the **exact same pipeline** as the friend's `RAGService`.
 **A:** Two databases: (1) **Chroma** — vector store for RAG healthcare knowledge retrieval; (2) **SQLite** — relational database for user-specific health tracking data (medications, metrics, goals). They serve different purposes and are kept separate.
 
 ### Q9: How does medication tracking work?
-**A:** Users can add medications with name, dosage, schedule, and reminder time via the API or Streamlit UI. The `medication_tracker_tool` provides CRUD operations. The system tracks adherence status but does NOT prescribe or recommend medication changes.
+**A:** Users can add medications with name, dosage, schedule, and reminder time via the API or React Frontend. The `medication_tracker_tool` provides CRUD operations. The system tracks adherence status but does NOT prescribe or recommend medication changes.
 
 ### Q10: What is the health risk assessment?
 **A:** The `health_risk_tool` performs a basic **rule-based** assessment using supplied health data (heart rate, blood pressure, BMI, sleep, activity). It flags values outside normal ranges with recommendations. It is explicitly labeled as NOT a medical diagnosis.
